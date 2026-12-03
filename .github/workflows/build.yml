@@ -1,0 +1,29 @@
+name: build-windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (MSVC)
+        run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Locate CLAP
+        shell: pwsh
+        run: Get-ChildItem -Recurse build -Filter convolver_tuber.clap
+
+      - name: Upload CLAP
+        uses: actions/upload-artifact@v4
+        with:
+          name: convolver_tuber-windows-x64
+          path: build/**/convolver_tuber.clap
+          if-no-files-found: error
